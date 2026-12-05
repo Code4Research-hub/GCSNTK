@@ -116,6 +116,7 @@ def test(G_t, G_s, y_t, y_s, E_t, E_s, loss_fn):
     print(f"Test Acc: {(100*correct):>0.1f}%, Avg loss: {test_loss:>8f}",end = '\n')
     return test_loss, correct*100
 
+start_time = time.perf_counter()
 Time = torch.zeros(args.epochs,args.iter).to(device)
 Acc = torch.zeros(args.epochs,args.iter).to(device)
 for iter in range(args.iter):
@@ -147,7 +148,8 @@ for iter in range(args.iter):
         Acc[epoch,iter] = test_acc
 
 Acc_mean,Acc_std = torch.mean(Acc, dim=1),torch.std(Acc, dim=1)
-
+end_time = time.perf_counter()
+print(f"Epoch {epoch+1}: {end_time - start_time:.4f} seconds")
 Time_mean = torch.mean(Time, dim=1)
 Time_Acc  = torch.cat((Time_mean.reshape(-1,1), Acc_mean.reshape(-1,1)), dim=1)
 print(np.array(Time_Acc.cpu()))
