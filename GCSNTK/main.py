@@ -1,4 +1,5 @@
 import os
+from torch_geometric.data import Data
 os.environ["CUDA_VISIBLE_DEVICES"] = "0,1"
 import torch
 from torch import nn
@@ -197,3 +198,15 @@ if args.save:
     torch.save(y_s, 'y_s.pt')
     torch.save(E_s, 'E_s.pt')
     print("--------------- Save Done! ----------------")
+
+    # Convert sparse adjacency to edge_index
+    E_s = E_s.coalesce()
+    edge_index = E_s.indices()
+    
+    distilled_data = Data(
+        x=x_s.detach().cpu(),
+        edge_index=edge_index.detach().cpu(),
+        y=y_s.detach().cpu()
+    )
+    
+    torch.save(distilled_data, 'distilled_graph.pt')
