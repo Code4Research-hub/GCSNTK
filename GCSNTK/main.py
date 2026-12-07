@@ -56,7 +56,7 @@ def setup_seed(seed):
 
 if args.set_seed:
     setup_seed(args.seed)
-
+start_time = time.perf_counter()
 E_train = sub_E(idx_train, adj)
 E_test  = sub_E(idx_test, adj)
 
