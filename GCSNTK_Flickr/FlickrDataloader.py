@@ -25,7 +25,8 @@ class FlickrDataLoader(nn.Module):
         # features      = self.GCF(self.Adj, features, k=2)
         self.split_idx= torch.where(Dataset[0][mask])[0]
         self.n_split  = len(self.split_idx)
-        self.k        = torch.round(torch.tensor(self.n_split/batch_size)).to(torch.int)
+        self.k = int(round(self.n_split / batch_size))
+        self.k = max(1, self.k)
 
         # Masked Adjacency Matrix
         optor_index       = torch.cat((self.split_idx.reshape(1,self.n_split),torch.tensor(range(self.n_split)).reshape(1,self.n_split)),dim=0)
