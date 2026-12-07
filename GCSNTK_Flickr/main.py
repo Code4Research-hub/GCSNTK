@@ -206,7 +206,54 @@ torch.save(Time_Acc, 'Time_Acc.pt')
 print(f'Mean Test Acc: {max_mean.item():>0.4f}%, Std: {Acc_std[max_mean_index].item():>0.4f}%')
 print("--------------- Train Done! ----------------")
 
+# ==========================================
+# Distilled Graph Statistics
+# ==========================================
+
+num_nodes = x_s.size(0)
+feat_dim = x_s.size(1)
+
+# Number of edges (excluding self-loops)
+if E_s.layout == torch.sparse_coo:
+    E_s = E_s.coalesce()
+    edge_index = E_s.indices()
+
+    num_edges_directed = edge_index.size(1)
+
+    # Remove self-loops
+    mask = edge_index[0] != edge_index[1]
+    num_edges = mask.sum().item()
+
+    # For an undirected graph stored symmetrically
+    num_edges = num_edges // 2
+
+else:
+    num_edges = torch.count_nonzero(E_s).item()
+    num_edges = (num_edges - num_nodes) // 2
+
+print("\n========== Distilled Graph Statistics ==========")
+print(f"Number of nodes       : {num_nodes}")
+print(f"Number of edges       : {num_edges}")
+print(f"Feature dimension     : {feat_dim}")
+print(f"Number of classes     : {n_class}")
+print(f"Feature matrix shape  : {tuple(x_s.shape)}")
+print(f"Label matrix shape    : {tuple(y_s.shape)}")
+print("================================================")
+
 if args.save:
     torch.save(x_s, 'x_s.pt')
     torch.save(y_s, 'y_s.pt')
+    torch.save(E_s, 'E_s.pt')
     print("--------------- Save Done! ----------------")
+
+    # Convert sparse adjacency to edge_index
+    E_s = E_s.coalesce()
+    edge_index = E_s.indices()
+    
+    distilled_data = Data(
+        x=x_s.detach().cpu(),
+        edge_index=edge_index.detach().cpu(),
+        y=y_s.detach().cpu()
+    )
+    
+    torch.save(distilled_data, f'{args.dataset}_distilled_graph_{cond_size}.pt')
