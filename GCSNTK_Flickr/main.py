@@ -88,6 +88,7 @@ def setup_seed(seed):
      random.seed(seed)
      torch.backends.cudnn.deterministic = True
 
+start_time = time.perf_counter()
 SNTK       = StructureBasedNeuralTangentKernel(K=args.K, L=args.L, scale=args.scale).to(device)
 ridge      = torch.tensor(args.ridge).to(device)
 kernel     = SNTK.nodes_gram
@@ -194,6 +195,9 @@ for iter in range(args.iterations):
 
 Acc_mean,Acc_std = torch.mean(results, dim=1),torch.std(results, dim=1)
 max_mean, max_mean_index = torch.max(Acc_mean, dim=0)
+
+end_time = time.perf_counter()
+print(f"Epoch {epoch+1}: {end_time - start_time:.4f} seconds")
 
 Time_mean = torch.mean(Time, dim=1)
 Time_Acc  = torch.cat((Time_mean.reshape(-1,1), Acc_mean.reshape(-1,1)), dim=1)
